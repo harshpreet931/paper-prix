@@ -1,0 +1,23 @@
+/* What belongs to no single screen: the picture itself, the title over the reveal, notices, the live picture on the results sheet. */
+#app { position: fixed; inset: 0; }
+html, body { overscroll-behavior: none; }
+.app-stage { position: absolute; inset: 0; background: var(--sheet); touch-action: none; -webkit-user-select: none; user-select: none; }
+.app-stage canvas { display: block; width: 100%; height: 100%; }
+.app-stage[hidden] { display: block !important; visibility: hidden; }        /* keeps its size, so the picture can be prepared behind the sheet */
+
+.app-title { position: absolute; left: var(--ml); bottom: var(--mb); z-index: var(--z-hud); padding: 14px 20px 10px; pointer-events: none; opacity: 0; transform: translateX(-24px); transition: transform 200ms var(--out), opacity 160ms ease; max-width: calc(100vw - var(--ml) - var(--mr)); }
+.app-title.is-on { opacity: 1; transform: none; transition: transform 420ms var(--out), opacity 220ms ease; }
+.app-title b { display: block; font: var(--title); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.app-title span { font: var(--timing); word-spacing: .06em; }
+
+.app-notice { position: absolute; left: 50%; top: calc(var(--mt) + 56px); transform: translateX(-50%); z-index: 40; width: max-content; max-width: min(460px, calc(100vw - 32px)); padding: 18px 22px; display: flex; flex-direction: column; gap: 8px; align-items: flex-start; text-wrap: pretty; }
+.app-notice .btn-text { min-height: 40px; }
+
+/* the race goes on in a print mounted on the results sheet */
+.app-live { position: absolute; right: var(--mr); bottom: calc(var(--mb) + 108px); width: 368px; margin: 0; background: var(--sheet-lift); padding: 8px 8px 0; box-shadow: var(--lie); }
+.app-live div { height: clamp(120px, calc(100vh - 640px), 260px); background: var(--asphalt); overflow: hidden; }
+.app-live canvas { display: block; width: 100%; height: 100%; }
+.app-live figcaption { font: var(--small); line-height: 28px; }
+@media (max-width: 1023px), (max-height: 759px) { .app-live { display: none; } }
+
+@media (prefers-reduced-motion: reduce) { .app-title, .app-title.is-on { transform: none; } }

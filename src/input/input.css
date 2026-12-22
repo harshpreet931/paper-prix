@@ -1,0 +1,20 @@
+/* Touch driving. Outlines, not panels: the thumbs cover this part of the picture anyway. */
+.pp-touch { position: absolute; inset: 0; z-index: calc(var(--z-hud) + 1); pointer-events: none; color: #fff; font: var(--small); user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+.pp-touch > div { position: absolute; }
+.pp-t-left { left: 0; top: 34%; bottom: 0; width: 46%; pointer-events: auto; touch-action: none; }
+.pp-t-hint { position: absolute; left: calc(var(--ml) + 8px); bottom: calc(var(--mb) + 8px); font: var(--label); text-shadow: 0 1px 3px rgb(0 0 0 / .8), 0 0 1px #000; }
+.pp-t-hint::before { content: ''; display: block; width: 144px; height: 14px; margin-bottom: 8px; background: linear-gradient(#fff, #fff) 0 50% / 100% 2px no-repeat, linear-gradient(#fff, #fff) 0 0 / 2px 100% no-repeat, linear-gradient(#fff, #fff) 100% 0 / 2px 100% no-repeat, linear-gradient(#fff, #fff) 50% 0 / 2px 100% no-repeat; filter: drop-shadow(0 1px 2px rgb(0 0 0 / .6)); }
+.pp-t-wheel { position: absolute; left: 0; top: 0; width: 144px; height: 44px; opacity: 0; transition: opacity 120ms var(--out); filter: drop-shadow(0 1px 2px rgb(0 0 0 / .6)); background: linear-gradient(#fff, #fff) 0 50% / 100% 2px no-repeat, linear-gradient(#fff, #fff) 0 50% / 2px 16px no-repeat, linear-gradient(#fff, #fff) 100% 50% / 2px 16px no-repeat; }
+.pp-t-wheel.is-on { opacity: 1; }
+.pp-t-wheel i { position: absolute; left: 50px; top: 0; width: 44px; height: 44px; border-radius: 50%; background: var(--sheet); }
+.pp-t-right { right: 0; bottom: 0; top: 34%; width: 34%; min-width: 150px; padding: 0 var(--mr) var(--mb) 0; pointer-events: auto; touch-action: none; display: flex; flex-direction: column; justify-content: flex-end; align-items: flex-end; gap: 8px; }
+.pp-t-pad { position: relative; width: 104px; min-height: 88px; border: 2px solid #fff; overflow: hidden; box-shadow: 0 0 0 1px rgb(0 0 0 / .35), inset 0 0 0 1px rgb(0 0 0 / .25); }
+.pp-t-gas { height: min(136px, 34vh); } .pp-t-stop { height: 88px; }
+.pp-t-pad i { position: absolute; inset: 0; background: var(--sheet); transform: scaleY(0); transform-origin: bottom; }
+.pp-t-stop i { transform-origin: top; }
+.pp-t-pad span { position: absolute; left: 0; right: 0; bottom: 8px; text-align: center; font: var(--label); color: #fff; mix-blend-mode: difference; }
+.pp-t-stop span { bottom: 8px; }
+.pp-t-keys { left: 50%; bottom: var(--mb); transform: translateX(-50%); display: flex; gap: 12px; pointer-events: auto; }
+.pp-t-keys button { width: 48px; height: 48px; display: grid; place-items: center; background: var(--sheet); color: var(--graphite); box-shadow: var(--lie); transition: transform 100ms var(--out); touch-action: manipulation; }
+.pp-t-keys button:active { transform: scale(.97); }
+@media (orientation: portrait) { .pp-touch { display: none; } }

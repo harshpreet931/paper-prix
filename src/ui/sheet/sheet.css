@@ -1,0 +1,198 @@
+.sh { position: fixed; inset: 0; z-index: var(--z-sheet); overflow: hidden; background: var(--sheet); color: var(--graphite); -webkit-user-select: none; user-select: none; }
+.sh.gone { visibility: hidden; }
+.sh-layer, .sh-marks, .sh-hit { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sh-layer, .sh-marks { pointer-events: none; }
+.sh-layer.ghost { opacity: .24; transition: opacity 200ms var(--out); }
+.sh-layer.demo, .sh-marks { transition: opacity 120ms var(--out); }
+.sh-layer.demo:not(.in) { opacity: 0 !important; }
+.sh-hit { touch-action: none; outline-offset: -6px; cursor: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='28' height='28' viewBox='0 0 28 28'%3E%3Cg stroke='%23fff' stroke-width='1.6' stroke-linejoin='round' paint-order='stroke'%3E%3Cpath d='M2 26l2.4-8.6 6.2 6.2z' fill='%23E4CDA6'/%3E%3Cpath d='M4.4 17.4L18.6 3.2l6.2 6.2-14.2 14.2z' fill='%2326282C'/%3E%3C/g%3E%3Cpath d='M2 26l1-3.6L5.6 25z' fill='%2326282C'/%3E%3Cpath d='M6.5 19.5L20.7 5.3' stroke='%235D6167' stroke-width='1.4'/%3E%3C/svg%3E") 2 26, crosshair; }
+.sh-hit:focus-visible { outline: none; }
+.sh[data-keys] .sh-hit:focus-visible { outline: 3px solid var(--graphite); }
+
+/* ---- marks */
+.mk > g { opacity: 0; transform: scale(.9); transition: opacity 160ms var(--out) var(--d, 0ms), transform 160ms var(--out) var(--d, 0ms); }
+.mk.on > g { opacity: 1; transform: none; }
+.instant .mk > g { transition: none; }
+.disc circle { fill: var(--graphite); }
+.disc text { fill: var(--sheet); font-family: var(--print); font-weight: 700; text-anchor: middle; font-variant-numeric: tabular-nums; }
+.tag text { fill: var(--graphite); font: 650 17px/1 var(--print); text-anchor: middle; paint-order: stroke; stroke: var(--sheet); stroke-width: 5px; stroke-linejoin: round; }
+.tick path { stroke: var(--graphite); stroke-width: 2; }
+.start .bar { stroke: var(--graphite); stroke-width: 5; }
+.start .arrow { stroke: var(--graphite); stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+.ring circle { fill: transparent; stroke: var(--graphite); stroke-width: 2; }
+.end-ring circle { fill: var(--sheet); }
+.start-ring circle { stroke: var(--race-red); transition: fill 120ms var(--out); }
+.start-ring.full circle { fill: var(--race-red); }
+.cross-ring circle { stroke-width: 1.5; }
+.sh-marks.moving .start { opacity: .25; }
+
+.sh-cross { position: absolute; left: 0; top: 0; width: 1px; height: 1px; overflow: visible; opacity: 0; pointer-events: none; }
+.sh-cross.on { opacity: 1; }
+.sh-cross path { stroke: var(--graphite); stroke-width: 2; fill: none; }
+/* Start line handle: the printed bar is the picture, this is the grip. */
+.sh-grip { position: absolute; left: -24px; top: -24px; width: 48px; height: 48px; cursor: grab; touch-action: none; }
+.sh-grip::before { content: ''; position: absolute; left: 21.5px; top: 8px; width: 5px; height: 32px; background: var(--graphite); opacity: 0; transition: opacity 120ms ease; }
+.sh-grip.held { cursor: grabbing; }
+.sh-grip.held::before { opacity: 1; }
+@media (hover: hover) and (pointer: fine) { .sh-grip:hover::before { opacity: 1; } }
+.sh-loupe { position: absolute; left: 0; top: 0; width: 96px; height: 96px; border-radius: 50%; box-shadow: 0 0 0 1.5px var(--graphite), var(--lie); pointer-events: none; }
+
+/* ---- type in the corners. Text carries a paper halo, as labels on a printed map do, so ink never fights it. */
+.sh-ui { position: absolute; inset: 0; pointer-events: none; transition: opacity 200ms var(--out); }
+.sh-ui > * { position: absolute; }
+.sh-ui p, .sh-ui legend, .sh-ui h1, .sh-ui .btn-text, .sh-opt span, .sh-name { text-shadow: 0 0 3px var(--sheet), 0 0 3px var(--sheet), 0 0 5px var(--sheet), 0 0 5px var(--sheet), 0 0 8px var(--sheet); }
+.sh-ui [data-in] { visibility: hidden; opacity: 0; transition: opacity 120ms var(--out), visibility 0s 120ms; }
+.sh-ui [data-in].in { visibility: visible; opacity: 1; transition: opacity 160ms var(--out), visibility 0s; }
+.sh-ui button, .sh-ui input, .sh-ui label { pointer-events: auto; }
+.sh.bare .sh-ui, .sh.bare .sh-marks, .sh.bare .ghost { opacity: 0; }
+.sh.bare .sh-grip { visibility: hidden; }
+.sh.quick .sh-ui, .sh.quick .sh-marks { transition: none; }
+
+.sh-mark { left: var(--ml); top: var(--mt); }
+.sh-mark svg { display: block; width: auto; height: 36px; overflow: visible; filter: drop-shadow(0 0 2px var(--sheet)) drop-shadow(0 0 3px var(--sheet)); }
+.sh-mark .x-small { display: none; }
+/* One pass of the press, left to right, so the red crossing lands last and the red pencil takes over from it. */
+.sh-mark.is-new { animation: sh-print 460ms var(--inout) 60ms backwards; }
+@keyframes sh-print { from { clip-path: inset(-8px 100% -8px -8px); } to { clip-path: inset(-8px); } }
+.sh-nav { right: var(--mr); top: calc(var(--mt) - 13px); display: flex; gap: 24px; }
+.sh-nav [data-in]:not(.in) { display: none; }
+.sh-nav .in ~ .sh-far.in { margin-left: 20px; }
+.sh[data-challenge] :is(.sh-edit, .sh-far) { display: none; }
+.sh-hero { left: calc(var(--ml) - .045em); bottom: var(--mb); text-box: trim-both cap alphabetic; }
+.sh-hero br { display: none; }
+.sh-intro { right: var(--mr); bottom: var(--mb); width: max-content; }
+.sh-intro .t-title { margin-bottom: 6px; }
+.sh-intro .t-label { text-box: trim-end cap alphabetic; }
+.sh-meter { left: var(--ml); bottom: var(--mb); }
+.sh-meter > p:first-child { display: flex; align-items: baseline; gap: 10px; }
+.sh-unit { font-weight: 700; }
+.sh-meter .t-figure { letter-spacing: -.02em; }
+.sh-straight { min-height: 23px; margin-top: 2px; text-box: trim-end cap alphabetic; }
+.sh-guide { right: var(--mr); bottom: calc(var(--mb) - 10px); width: 300px; }
+
+.sh-plate { left: var(--ml); bottom: var(--mb); width: 46vw; }
+.sh-namebox { position: relative; margin-left: -.03em; }
+.sh-name, .sh-measure { font: 800 clamp(56px, 7vw, 112px)/1 var(--print); letter-spacing: -.01em; }
+.sh-name { display: block; width: 100%; height: 1.02em; padding: 0; border: 0; background: none; border-radius: 0; text-overflow: ellipsis; cursor: text; -webkit-user-select: text; user-select: text; }
+.sh-name:focus { outline: none; box-shadow: 0 3px 0 var(--graphite); }
+.sh-measure { position: absolute; left: 0; top: 0; visibility: hidden; white-space: pre; pointer-events: none; }
+.sh-meter:has(.t-figure:empty) { display: none; }
+.sh-beat { text-box: trim-start cap; font-variant-numeric: proportional-nums; white-space: nowrap; }
+.sh-facts { font-variant-numeric: proportional-nums; display: flex; flex-wrap: wrap; column-gap: 24px; margin-top: 10px; }
+.sh-facts:not(:has(+ .sh-remark:not(:empty))) span { text-box: trim-end cap alphabetic; }
+.sh-remark { max-width: 400px; margin-top: 6px; text-wrap: pretty; text-box: trim-end cap alphabetic; }
+.sh-remark:empty { display: none; }
+
+.sh-acts { right: var(--mr); bottom: var(--mb); display: flex; flex-direction: column; align-items: flex-end; gap: 24px; }
+.sh-row { display: flex; align-items: center; gap: 28px; }
+.sh-acts.in .btn { transition: transform 220ms var(--out), opacity 220ms var(--out), background-color 120ms ease; }
+.sh-acts.in .btn:active { transition-duration: 100ms; }
+.sh-acts:not(.in) .btn { transform: translateY(8px); }
+.sh-set { display: grid; grid-template-columns: auto auto; gap: 14px 40px; justify-content: end; }
+.sh-set legend { padding: 0; margin-bottom: 0; }
+.sh-opts { display: flex; margin-left: -12px; }
+.sh-opt { position: relative; display: grid; place-items: center; min-width: 44px; height: 44px; padding: 0 12px; font: 650 24px/1 var(--print); cursor: pointer; }
+.sh-radio { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; }
+.sh-opt svg { position: absolute; inset: 1px -6% -1px; width: 112%; height: 100%; overflow: visible; pointer-events: none; }
+.sh-opt path { fill: none; stroke: var(--graphite); stroke-width: 2; vector-effect: non-scaling-stroke; stroke-linecap: round; }
+.sh-opt svg { clip-path: inset(-4px 104% -4px -4px); }
+.sh-radio:checked ~ svg { clip-path: inset(-4px); transition: clip-path 200ms var(--out); }
+.sh-radio:focus-visible ~ span { outline: 3px solid var(--graphite); outline-offset: 6px; }
+
+/* ---- circuits */
+.sh[data-rail] .sh-ui { opacity: 0; }
+.sh[data-rail] .sh-marks { opacity: 0 !important; }   /* the demo fades its own marks inline */
+.sh[data-rail] .sh-layer:not(.paper) { opacity: 0 !important; }
+.sh[data-rail] .sh-grip { visibility: hidden; }
+.sh-rail { position: absolute; inset: 0; display: flex; flex-direction: column; opacity: 0; transition: opacity 180ms var(--out); }
+.sh-rail.on { opacity: 1; }
+.sh-rail header { display: flex; justify-content: space-between; align-items: flex-start; padding: var(--mt) var(--mr) 0 var(--ml); }
+.sh-rail h2 { text-box: trim-both cap alphabetic; margin-left: -.04em; }
+.sh-rail header .btn-text { margin-top: -13px; }
+.sh-prints { display: flex; gap: 32px; margin: auto 0 0; padding: 40px var(--mr) var(--mb) var(--ml); overflow-x: auto; overscroll-behavior-x: contain; scroll-snap-type: x proximity; scroll-padding-left: var(--ml); scrollbar-width: none; }
+.sh-prints::-webkit-scrollbar { display: none; }
+.sh-prints li { flex: none; scroll-snap-align: start; }
+.sh-print { display: block; width: clamp(280px, 32vw, 560px); text-align: left; }
+.sh-print > span { display: block; }
+.sh-print-paper { position: relative; aspect-ratio: 7 / 5; box-shadow: var(--lie); transition: transform 200ms var(--out); }
+.sh-print-paper canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.sh-print-paper .red { transition: opacity 160ms var(--out); }
+.sh-print > .sh-print-cap { display: flex; justify-content: space-between; align-items: baseline; margin-top: 22px; }
+.sh-print:focus-visible { outline: none; }
+.sh-print:focus-visible .sh-print-paper { transform: translateY(-6px); outline: 3px solid var(--graphite); outline-offset: 3px; }
+.sh-print:active .sh-print-paper { transform: scale(.985); }
+@media (hover: hover) and (pointer: fine) { .sh-print:hover .sh-print-paper { transform: translateY(-6px); } .sh-print:active .sh-print-paper { transform: translateY(-2px); } }
+.sh-rail-msg { position: absolute; left: var(--ml); top: calc(var(--mt) + clamp(72px, 11vw, 150px)); }
+
+@media (max-width: 767px), (max-height: 479px) { .sh-mark svg { height: 26px; } .sh-mark .x-regular { display: none; } .sh-mark .x-small { display: inline; } }
+/* ---- narrower desktops and tablets */
+@media (max-width: 1180px) {
+  .sh-plate { width: 40vw; }
+  .sh-row { gap: 20px; }
+}
+/* ---- portrait phones and tablets */
+@media (max-width: 767px) {
+  .sh-nav { gap: 16px; top: calc(var(--mt) - 15px); }
+  .btn-text { font-size: 22px; }
+  .sh-hero { font-size: min(29vw, 168px); bottom: calc(var(--mb) + 104px); }
+  .sh-hero br { display: inline; }
+  .sh-intro { left: var(--ml); right: auto; }
+  .sh-meter .t-figure { font-size: 60px; }
+  .sh-guide { left: var(--ml); right: var(--mr); width: auto; bottom: auto; top: calc(var(--mt) + 44px); }
+  .sh-plate { left: var(--ml); right: var(--mr); width: auto; bottom: calc(var(--mb) + 136px); }
+  .sh-acts { left: var(--ml); right: var(--mr); align-items: stretch; gap: 16px; }
+  .sh-row { flex-wrap: wrap; justify-content: space-between; gap: 8px 16px; }
+  .sh-row .btn { flex: 1 0 100%; }
+  .sh-set { grid-template-columns: auto auto; justify-content: start; gap: 6px 36px; }
+  .sh-set fieldset:nth-child(n + 3) { grid-column: 1 / -1; }
+  .sh[data-settings] .sh-plate { visibility: hidden; }
+  .sh[data-state='closed'] .sh-far { display: none; }
+  .sh-rail { overflow-y: auto; overscroll-behavior: contain; }
+  .sh-rail header { position: relative; }
+  .sh-prints { flex-direction: column; gap: 36px; margin: 0; overflow: visible; padding-top: 36px; }
+  .sh-print { width: 100%; }
+  .sh-print > .sh-print-cap { margin-top: 14px; }
+}
+/* On phones the form needs the paper, so the drawing steps back while it is open. */
+.sh-layer.ink { transition: opacity 200ms var(--out); }
+@media (max-width: 767px), (max-height: 479px) { .sh[data-settings] :is(.sh-layer.ink, .sh-layer.ghost, .sh-marks) { opacity: .1; } .sh[data-settings] .sh-grip { visibility: hidden; } }
+/* ---- big desktops */
+@media (min-width: 1600px) and (min-height: 900px) {
+  .sh-mark svg { height: 44px; }
+  .sh .btn-text, .sh-opt, .sh-facts, .sh-straight { font-size: 28px; }
+  .sh .t-label, .sh-remark { font-size: 18px; line-height: 27px; }
+  .sh-guide { width: 340px; }
+  .sh-nav { gap: 32px; }
+  .sh .btn { height: 72px; min-width: 248px; font-size: 34px; }
+  .tag text { font-size: 20px; }
+  .sh-print .t-title { font-size: 48px; }
+}
+/* ---- landscape phones */
+@media (max-height: 479px) {
+  .sh-nav { top: calc(var(--mt) - 15px); }
+  .btn-text { font-size: 22px; }
+  .sh-hero { font-size: 72px; }
+  .sh-meter .t-figure { font-size: 48px; }
+  .sh-name, .sh-measure { font-size: 48px; }
+  .sh-beat { font-size: 52px; }
+  .sh-facts { margin-top: 2px; font-size: 20px; line-height: 24px; column-gap: 16px; }
+  .sh-remark { display: none; }
+  .sh-facts span { text-box: trim-end cap alphabetic; }
+  .sh-acts { gap: 10px; }
+  .sh-acts .btn { height: 52px; min-width: 176px; }
+  .sh-set { grid-template-columns: auto auto; gap: 0 24px; }
+  .sh-rail h2 { font-size: 44px; }
+  .sh-rail { overflow-y: auto; }
+  .sh-prints { padding-top: 20px; padding-bottom: 12px; }
+  .sh-print { width: 260px; }
+  .sh-print > .sh-print-cap { margin-top: 10px; }
+  .sh-print .t-title { font-size: 28px; }
+}
+@media (prefers-contrast: more) { .sh-layer.ghost { display: none; } }
+@media (prefers-reduced-motion: reduce) { .sh-mark.is-new { animation: none; } .sh .mk > g, .sh-print-paper, .sh-acts .btn { transform: none !important; } .sh-radio:checked ~ svg { transition: none; } }
+
+/* Five settings reach up into the drawing, so the form lies on its own piece of paper. */
+#sh-settings { background: var(--sheet); padding: 16px 20px; margin: 0 -20px 8px; box-shadow: 0 1px 0 rgb(0 0 0 / .18), 0 10px 28px rgb(0 0 0 / .22); }
+
+/* On a desktop the slip ends where the red button ends. */
+@media (min-width: 1024px) { #sh-settings { margin: 0 0 8px; } }

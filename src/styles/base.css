@@ -1,0 +1,62 @@
+/* Reset, type styles and the two button kinds. Import after tokens.css. */
+*, *::before, *::after { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; }
+html { -webkit-text-size-adjust: 100%; text-size-adjust: 100%; }
+body {
+  background: var(--sheet); color: var(--graphite); font: var(--label);
+  overflow: hidden; overscroll-behavior: none;
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale;
+  -webkit-tap-highlight-color: transparent;
+}
+h1, h2, h3, p, dl, dd, ul, ol, fieldset, figure { margin: 0; padding: 0; border: 0; min-width: 0; }
+ul, ol { list-style: none; }
+button, input { font: inherit; color: inherit; letter-spacing: inherit; margin: 0; }
+button { background: none; border: 0; border-radius: 0; padding: 0; cursor: pointer; touch-action: manipulation; -webkit-user-select: none; user-select: none; }
+canvas, svg, img { display: block; }
+[hidden] { display: none !important; }
+
+.t-hero { font: var(--hero); letter-spacing: -.012em; }
+.t-result { font: var(--result); letter-spacing: -.01em; }
+.t-speed { font: var(--speed); }
+.t-figure { font: var(--figure); }
+.t-title { font: var(--title); }
+.t-button { font: var(--button); }
+.t-timing { font: var(--timing); letter-spacing: .01em; }
+.t-label { font: var(--label); }
+.t-small { font: var(--small); }
+.t-hero, .t-result, .t-speed, .t-figure, .t-title, .t-button, .t-timing, .btn, .btn-text { font-variant-numeric: tabular-nums; }
+.t-2 { color: var(--graphite-2); }
+
+/* The one red thing. */
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; min-width: 200px; height: 60px; padding: 0 24px 1px;
+  background: var(--race-red); color: #fff; font: var(--button); white-space: nowrap;
+  transition: transform 100ms var(--out), background-color 120ms ease;
+}
+/* Everything else is text. The hit area is 44px whatever the text size. */
+.btn-text {
+  position: relative; display: inline-flex; align-items: center; min-height: 44px; font: 650 24px/1 var(--print); white-space: nowrap;
+  text-decoration: underline; text-decoration-color: transparent; text-decoration-thickness: 2px; text-underline-offset: 5px;
+  transition: transform 100ms var(--out), text-decoration-color 120ms ease;
+}
+.btn-text::before { content: ''; position: absolute; inset: 0 -8px; }
+.btn:active, .btn-text:active { transform: scale(.97); }
+.btn:active { background: var(--race-red-down); }
+.btn[disabled], .btn-text[disabled] { cursor: default; opacity: .4; transform: none; }
+@media (hover: hover) and (pointer: fine) {
+  .btn:hover { background: var(--race-red-down); }
+  .btn-text:hover { text-decoration-color: currentColor; }
+}
+:focus { outline: none; }
+:focus-visible { outline: 3px solid var(--graphite); outline-offset: 3px; }
+.over-3d :focus-visible { box-shadow: 0 0 0 2px #fff; }
+
+/* A paper slip lying on the picture. Opaque on purpose. */
+.slip { background: var(--sheet); color: var(--graphite); box-shadow: var(--lie); }
+
+.sr-only { position: absolute; width: 1px; height: 1px; margin: -1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
+
+@media (prefers-reduced-motion: reduce) {
+  .btn, .btn-text { transition-property: background-color, text-decoration-color; }
+  .btn:active, .btn-text:active { transform: none; }
+}

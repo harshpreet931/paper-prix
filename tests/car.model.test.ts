@@ -1,0 +1,18 @@
+import { describe, expect, it } from 'vitest';
+import { LODS, WHEELS, buildBlurGeometry, buildCarGeometry, buildDisplayGeometry } from '../src/car/body.ts';
+import { HUB, K } from '../src/car/kit.ts';
+
+const g = LODS.map((_, i) => buildCarGeometry(i)), tris = g.map(x => x.getIndex()!.count / 3);
+const each = (l: number, fn: (x: number, y: number, z: number, kind: number, ao: number, hub: number, w: number) => void) => { const p = g[l].getAttribute('position').array, a = g[l].getAttribute('aInfo').array; for (let i = 0; i < p.length / 3; i++) fn(p[i * 3], p[i * 3 + 1], p[i * 3 + 2], a[i * 4], a[i * 4 + 1], a[i * 4 + 2], a[i * 4 + 3]); };
+const box = (l: number, keep: (kind: number, hub: number) => boolean) => { const b = [9, 9, 9, -9, -9, -9]; each(l, (x, y, z, k, _a, h) => { if (!keep(k, h)) return; b[0] = Math.min(b[0], x); b[1] = Math.min(b[1], y); b[2] = Math.min(b[2], z); b[3] = Math.max(b[3], x); b[4] = Math.max(b[4], y); b[5] = Math.max(b[5], z); }); return b; };
+
+describe('car geometry', () => {
+  it('stays inside the triangle budget of each level', () => { expect(tris[0]).toBeLessThan(85000); expect(tris[1]).toBeLessThan(20000); expect(tris[2]).toBeLessThan(5000); });
+  it('has only finite positions and unit normals', () => { for (const x of [...g, buildBlurGeometry(), buildDisplayGeometry()]) { const p = x.getAttribute('position').array, n = x.getAttribute('normal').array; let bad = 0; for (let i = 0; i < p.length; i++) if (!Number.isFinite(p[i])) bad++; for (let i = 0; i < n.length; i += 3) if (!(Math.abs(Math.hypot(n[i], n[i + 1], n[i + 2]) - 1) < 1e-3)) bad++; expect(bad).toBe(0); } });
+  it('faces +Z: the nose is ahead of the front axle and the rain light is behind the rear axle', () => { const b = box(0, k => k === K.FWING); expect(b[2]).toBeGreaterThan(1.7); const r = box(0, k => k === K.LIGHT); expect(r[5]).toBeLessThan(-1.7 - .5); });
+  it('keeps the real envelope: 1.9 m wide, about 5.3 m long, under 1.03 m tall, wheels on the ground', () => { for (const l of [0, 1, 2]) { const b = box(l, () => true); expect(b[3]).toBeCloseTo(-b[0], 2); expect(b[3]).toBeLessThan(.97); expect(b[4]).toBeLessThan(1.03); expect(b[5] - b[2]).toBeGreaterThan(5.1); expect(b[5] - b[2]).toBeLessThan(5.45); expect(b[1]).toBeGreaterThan(-.015); } });
+  it('attaches each wheel to its own hub, in FL FR RL RR order with left at +X', () => { const c = [[1, 1], [-1, 1], [1, -1], [-1, -1]]; for (let i = 0; i < 4; i++) { const b = box(0, (k, h) => k === K.TYRE && h === HUB.SPIN + i), W = i < 2 ? WHEELS.f : WHEELS.r; expect((b[0] + b[3]) / 2).toBeCloseTo(c[i][0] * W.y, 3); expect((b[2] + b[5]) / 2).toBeCloseTo(c[i][1] * 1.7, 3); expect((b[4] - b[1]) / 2).toBeCloseTo(W.r, 2); } });
+  it('bolts suspension rods at the chassis end and lets them follow at the wheel end', () => { let inner = 0, outer = 0; each(0, (x, _y, _z, _k, _a, h, w) => { if (h >= HUB.UPRIGHT && h < HUB.STEER) { if (w === 0) { inner++; expect(Math.abs(x)).toBeLessThan(.2); } else if (w === 1) outer++; } }); expect(inner).toBeGreaterThan(100); expect(outer).toBeGreaterThan(100); });
+  it('bakes occlusion between 0 and 1 and darkens the cockpit more than the nose', () => { let c = 0, cn = 0, n = 0, nn = 0; each(0, (_x, y, z, k, a) => { expect(a).toBeGreaterThanOrEqual(0); expect(a).toBeLessThanOrEqual(1); if (k === K.BLACK && z > -.1 && z < .4 && y < .45 && y > .2) { c += a; cn++; } if (k === K.PAINT && z > 1.9 && y > .3) { n += a; nn++; } }); expect(c / cn).toBeLessThan(.55 * n / nn); });
+  it('is deterministic', () => { const a = buildCarGeometry(2).getAttribute('position').array, b = g[2].getAttribute('position').array; expect(a.length).toBe(b.length); expect(a.every((v, i) => v === b[i])).toBe(true); });
+});

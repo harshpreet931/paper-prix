@@ -1,0 +1,4 @@
+// A phone held upright, then turned. node dev/integrator.upright.mjs
+import { draw, open } from './integrator.lib.mjs';
+const s = await open({ w: 390, h: 844, dpr: 2, touch: true }), { p } = s; await p.waitForTimeout(700); await s.shot('m-port-1'); await draw(p, 'bean'); await p.waitForTimeout(2500); await s.shot('m-port-2'); await p.evaluate(() => __pp.ready()); await p.evaluate(() => __pp.race()); await p.evaluate(() => __pp.land()); await p.waitForTimeout(1500); await s.shot('m-port-3');
+await p.setViewportSize({ width: 844, height: 390 }); await p.waitForTimeout(1200); await s.shot('m-port-4'); console.log(await p.evaluate(() => [__pp.game.phase, __pp.inside.run.race.phase])); await p.evaluate(() => __pp.until('race')); console.log('races after turning', s.errors.length); await s.b.close();

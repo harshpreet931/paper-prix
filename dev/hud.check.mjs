@@ -1,0 +1,37 @@
+// Interaction and cost checks for the race interface. node dev/hud.check.mjs [port]
+import { chromium } from 'playwright-core';
+const U = `http://localhost:${process.argv[2] ?? 5208}/dev/hud.html`, ok = (n, v, x = '') => console.log(v ? 'ok  ' : 'FAIL', n, x);
+const b = await chromium.launch({ channel: 'chrome', headless: true, args: ['--use-angle=metal', '--enable-gpu', '--ignore-gpu-blocklist'] });
+{ const c = await b.newContext({ viewport: { width: 1440, height: 900 }, permissions: ['clipboard-read', 'clipboard-write'] }), p = await c.newPage(); p.on('pageerror', e => ok('no page error', false, e.stack));
+  await p.goto(U + '?track=saltmarsh&challenge=1'); await p.waitForTimeout(800);
+  const rd = () => p.evaluate(() => ({ ...input.read(0) })), J = f => p.evaluate(f);
+  await p.keyboard.down('ArrowLeft'); await p.keyboard.down('KeyW'); let r = await rd(); ok('keys steer left +, throttle', r.steer === 1 && r.throttle === 1 && r.device === 'keys', JSON.stringify(r));
+  await p.keyboard.down('KeyD'); r = await rd(); ok('opposite keys cancel', r.steer === 0); for (const k of ['ArrowLeft', 'KeyW', 'KeyD']) await p.keyboard.up(k);
+  await J(() => { window.__seen = 0; const o = input.read; input.read = d => { const q = o(d); if (q.shift) window.__seen = q.shift; return q; }; }); await p.keyboard.press('KeyE'); await p.waitForTimeout(80); ok('shift is a one-frame pulse', await J(() => __seen === 1 && input.read(0).shift === 0));
+  await p.keyboard.press('KeyH'); ok('H: minimal', await J(() => hud.mode) === 'minimal'); await p.waitForTimeout(200); await p.screenshot({ path: 'shots/hud-min.png' }); await p.keyboard.press('KeyH'); await p.keyboard.press('KeyH'); ok('H: back to full', await J(() => hud.mode) === 'full');
+  // cost while racing
+  const s = await c.newCDPSession(p); await s.send('Performance.enable'); const M = async () => Object.fromEntries((await s.send('Performance.getMetrics')).metrics.map(m => [m.name, m.value]));
+  await J(() => { frames.length = 0; }); const a = await M(); await p.waitForTimeout(5000); const z = await M(), f = await J(() => [...frames].sort((x, y) => x - y)), n = f.length;
+  console.log(`cost over ${n} frames: update median ${f[n >> 1].toFixed(3)} ms, p99 ${f[Math.floor(n * .99)].toFixed(3)} ms; layouts/s ${((z.LayoutCount - a.LayoutCount) / 5).toFixed(1)}, layout ${((z.LayoutDuration - a.LayoutDuration) / n * 1000).toFixed(3)} ms/frame, style ${((z.RecalcStyleDuration - a.RecalcStyleDuration) / n * 1000).toFixed(3)} ms/frame`);
+  await p.keyboard.press('Escape'); ok('Esc pauses at once', await J(() => pause.isOpen && getComputedStyle(document.querySelector('.pps-pause')).transform === 'none')); ok('focus on Resume', await J(() => document.activeElement.textContent) === 'Resume');
+  await p.keyboard.press('Shift+Tab'); await p.keyboard.press('Tab'); ok('Tab wraps inside the sheet', await J(() => document.activeElement.textContent) === 'Resume');
+  await J(() => [...document.querySelectorAll('button')].find(x => x.textContent === 'Leave race').click()); ok('leave asks, Stay focused', await J(() => document.activeElement.textContent) === 'Stay'); await p.keyboard.press('Escape'); ok('Esc closes the question only', await J(() => pause.isOpen)); await p.keyboard.press('Escape'); ok('Esc resumes', await J(() => !pause.isOpen && input.mode === 'race'));
+  await J(() => dispatchEvent(new Event('blur'))); ok('losing focus pauses', await J(() => pause.isOpen)); await J(() => { pause.close({ instant: true }); input.setMode('race'); });
+  // pad, faked
+  await J(() => { const B = Array.from({ length: 17 }, () => ({ pressed: false, value: 0 })); window.gp = { connected: true, timestamp: 1, axes: [0, 0, 0, 0], buttons: B, vibrationActuator: { playEffect: (t, o) => { (window.rum ??= []).push(o); return Promise.resolve(); } } }; navigator.getGamepads = () => [gp]; });
+  await p.waitForTimeout(100); await J(() => { gp.axes[0] = .5; gp.buttons[7].value = .5; }); await p.waitForTimeout(60); r = await rd(); ok('pad analogue, right is negative', r.steer < -.4 && r.steer > -.5 && r.throttle > .45 && r.device === 'pad', JSON.stringify(r)); ok('remembers the pad', await J(() => localStorage['pp.input']) === 'pad');
+  await J(() => input.feedback({ ...race.views[0], hit: 4 })); ok('rumble on contact', await J(() => rum?.length === 1));
+  await J(() => { gp.axes[0] = 0; gp.buttons[9].pressed = true; }); await p.waitForTimeout(80); ok('Start pauses', await J(() => pause.isOpen)); await J(() => { gp.buttons[9].pressed = false; gp.buttons[14].pressed = true; }); await p.waitForTimeout(80); await J(() => { gp.buttons[14].pressed = false; }); ok('d-pad moves focus', await J(() => document.activeElement.textContent) === 'Restart race', await J(() => document.activeElement.textContent));
+  await J(() => { gp.buttons[1].pressed = true; }); await p.waitForTimeout(80); ok('B resumes', await J(() => !pause.isOpen)); await J(() => { navigator.getGamepads = () => []; });
+  // results
+  await J(() => openResults()); await p.waitForTimeout(700); await p.screenshot({ path: 'shots/hud-trace.png' }); await p.waitForTimeout(2600);
+  await p.click('text=Send your time back'); await p.waitForTimeout(200); ok('challenge copies the link', (await J(() => navigator.clipboard.readText())).includes('#t=') && await J(() => document.querySelector('.pps-results .pps-note').textContent.startsWith('Link copied')));
+  await p.click('.pps-acts >> text=Share'); await p.waitForTimeout(1500); ok('card rendered', await J(() => document.querySelector('.pps-card').naturalWidth) === 1600);
+  const [d] = await Promise.all([p.waitForEvent('download'), p.click('text=Save image')]); ok('saves a png', d.suggestedFilename() === 'saltmarsh-paper-prix.png', d.suggestedFilename()); await p.click('text=Tall'); await p.waitForTimeout(1200); ok('tall card', await J(() => document.querySelector('.pps-card').naturalHeight) === 1350);
+  await p.keyboard.press('Escape'); ok('Esc closes share only', await J(() => results.isOpen && document.querySelector('.pps-scrim').hidden)); ok('focus returns to Share', await J(() => document.activeElement.textContent) === 'Share'); await c.close(); }
+{ const c = await b.newContext({ viewport: { width: 844, height: 390 }, deviceScaleFactor: 2, hasTouch: true, isMobile: true }), p = await c.newPage(); p.on('pageerror', e => ok('no page error', false, e.stack)); await p.goto(U + '?track=old-harbour&challenge=1'); await p.waitForTimeout(800);
+  const s = await c.newCDPSession(p), T = (type, touchPoints) => s.send('Input.dispatchTouchEvent', { type, touchPoints }), rd = () => p.evaluate(() => ({ ...input.read(0) }));
+  await T('touchStart', [{ x: 200, y: 260, id: 1 }]); await T('touchStart', [{ x: 200, y: 260, id: 1 }, { x: 780, y: 170, id: 2 }]); await T('touchMove', [{ x: 164, y: 262, id: 1 }, { x: 780, y: 170, id: 2 }]); let r = await rd(); ok('two thumbs: half left and full throttle', Math.abs(r.steer - .5) < .02 && r.throttle === 1 && r.device === 'pad', JSON.stringify(r)); await p.screenshot({ path: 'shots/hud-touch.png' });
+  await T('touchMove', [{ x: 164, y: 262, id: 1 }, { x: 780, y: 340, id: 2 }]); await p.waitForTimeout(60); r = await rd(); ok('slide down to brake', r.brake > .7 && r.throttle === 0, JSON.stringify(r)); await T('touchEnd', []); r = await rd(); ok('released', !r.steer && !r.brake);
+  await p.tap('[aria-label=Pause]'); await p.waitForTimeout(100); ok('pause button', await p.evaluate(() => pause.isOpen)); await c.close(); }
+await b.close();

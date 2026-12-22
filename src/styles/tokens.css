@@ -1,0 +1,71 @@
+/* Paper Prix design tokens. Source of truth: docs/research/design.md sections 2, 3, 4 and 7. */
+@font-face {
+  font-family: 'Sofia Sans Extra Condensed';
+  src: url('/fonts/sofia-sans-extra-condensed.woff2') format('woff2');
+  font-weight: 500 800; font-style: normal; font-display: swap;
+}
+@font-face {
+  font-family: 'PP Drafting';
+  src: url('/fonts/pp-drafting.woff2') format('woff2');
+  font-weight: 400; font-style: normal; font-display: swap;
+}
+
+:root {
+  color-scheme: light;
+
+  /* colour */
+  --sheet: #F1F2EE;            /* paper, every panel */
+  --sheet-lift: #FFFFFF;       /* player row, focused control */
+  --graphite: #26282C;         /* pencil, primary text */
+  --graphite-2: #5D6167;       /* secondary text */
+  --hairline: rgb(38 40 44 / .18); /* rules between table rows, nowhere else */
+  --rule: #7FA9C9;             /* printed grid only, never text */
+  --race-red: #D7141A;         /* next action, player */
+  --race-red-down: #B50F15;
+  --best: #6B2BD9;
+  --gain: #0B7A3B;
+  --loss: #8A5A00;
+  --flag: #FFC61A;
+  --asphalt: #14161A;
+
+  /* type: "print" is measured and official, "draft" is instructions and labels */
+  --print: 'Sofia Sans Extra Condensed', 'Arial Narrow', sans-serif;
+  --draft: 'PP Drafting', ui-rounded, sans-serif;
+
+  --hero: 800 clamp(72px, 11.7vw, 168px)/.8 var(--print);
+  --result: 800 clamp(64px, 9vw, 128px)/.85 var(--print);
+  --speed: 700 88px/.85 var(--print);
+  --figure: 700 72px/.9 var(--print);
+  --title: 700 40px/1 var(--print);
+  --button: 700 28px/1 var(--print);
+  --timing: 650 24px/32px var(--print);
+  --label: 400 16px/24px var(--draft);
+  --small: 400 14px/20px var(--draft);
+
+  /* space */
+  --u: 8px;
+  --page: 40px;                /* page margin before safe areas */
+  --gutter: 24px;
+  --mt: calc(var(--page) + env(safe-area-inset-top, 0px));
+  --mr: calc(var(--page) + env(safe-area-inset-right, 0px));
+  --mb: calc(var(--page) + env(safe-area-inset-bottom, 0px));
+  --ml: calc(var(--page) + env(safe-area-inset-left, 0px));
+
+  /* depth: only when one sheet lies on something */
+  --lie: 0 1px 0 rgb(0 0 0 / .18), 0 10px 28px rgb(0 0 0 / .22);
+
+  /* motion */
+  --out: cubic-bezier(.23, 1, .32, 1);
+  --inout: cubic-bezier(.77, 0, .175, 1);
+  --sheet-ease: cubic-bezier(.32, .72, 0, 1);
+
+  /* stacking: 3D canvas 0, HUD 10, drawing sheet 20, panels over it 30 */
+  --z-hud: 10;
+  --z-sheet: 20;
+  --z-panel: 30;
+}
+@media (max-width: 1023px) { :root { --page: 24px; } }
+@media (max-width: 599px), (max-height: 479px) { :root { --page: 16px; } }
+@media (prefers-contrast: more) {
+  :root { --graphite: #000; --graphite-2: #000; --hairline: #000; --rule: transparent; }
+}
